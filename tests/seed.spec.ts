@@ -6,7 +6,7 @@ const users = JSON.parse(
 ) as Array<{ username: string; password: string }>;
 
 test.describe('Seed tests', () => {
-  test('logs in with the first user', { tag: '@seed' }, async ({ page }) => {
+  test('login with the first user from users.json', { tag: '@seed' }, async ({ page }) => {
   const user = users[0];
 
     await page.goto('/login');
