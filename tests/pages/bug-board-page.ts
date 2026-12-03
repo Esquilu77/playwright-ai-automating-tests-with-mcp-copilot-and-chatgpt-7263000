@@ -51,17 +51,29 @@ export class BugBoardPage {
     };
   }
 
+  async readSeverityBadgeColor(title: string): Promise<string> {
+    return this.bugRow(title)
+      .locator('.severity-badge')
+      .evaluate((element) => getComputedStyle(element).color);
+  }
+
   async openBug(title: string): Promise<void> {
     await this.bugRow(title).click();
   }
 
-  async deleteBug(title: string): Promise<void> {
+  async deleteBug(title: string, alternateTitle?: string): Promise<void> {
     const editDialog = this.page.getByRole('dialog', {
       name: /^Edit bug #\d+$/,
     });
 
     if (!(await editDialog.isVisible())) {
-      await this.openBug(title);
+      const rowTitle = (await this.bugRow(title).count()) > 0 ? title : alternateTitle;
+
+      if (!rowTitle || (await this.bugRow(rowTitle).count()) === 0) {
+        return;
+      }
+
+      await this.openBug(rowTitle);
     }
 
     await editDialog.getByRole('button', { name: 'Delete', exact: true }).click();
