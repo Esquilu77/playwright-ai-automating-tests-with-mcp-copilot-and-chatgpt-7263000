@@ -5,7 +5,7 @@ const users = JSON.parse(
   readFileSync(new URL('../users.json', import.meta.url), 'utf8'),
 ) as Array<{ username: string; password: string }>;
 
-test.use({ video: 'on' });
+test.use({ baseURL: 'http://localhost:5173', video: 'on' });
 
 test('logs in and creates a bug', async ({ page }) => {
   const user = users[0];
