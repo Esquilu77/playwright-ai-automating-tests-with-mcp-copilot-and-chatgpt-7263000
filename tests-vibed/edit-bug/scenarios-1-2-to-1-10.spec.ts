@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { BugBoardPage, type BugFixture } from '../pages/bug-board-page';
-import { EditBugDialog } from '../pages/edit-bug-dialog';
-import { LoginPage } from '../pages/login-page';
+import { BugBoardPage, type BugFixture } from '../../tests/pages/bug-board-page';
+import { EditBugDialog } from '../../tests/pages/edit-bug-dialog';
+import { LoginPage } from '../../tests/pages/login-page';
 
 test.use({ video: 'on' });
 
