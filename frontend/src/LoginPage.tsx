@@ -119,7 +119,7 @@ export function LoginPage() {
             disabled={loading}
             className="w-full rounded bg-primary py-2 px-4 font-medium text-stone-800 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Logging in…" : "Login"}
+            {loading ? "Logging in…" : "Sign in"}
           </button>
         </form>
       </div>
