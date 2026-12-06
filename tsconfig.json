@@ -14,7 +14,7 @@
   },
   "include": [
     "tests/**/*.ts",
-    "tests-vibed/**/*.ts",
+    "tests/tests-vibed/**/*.ts",
     "playwright.config.ts"
   ]
 }
