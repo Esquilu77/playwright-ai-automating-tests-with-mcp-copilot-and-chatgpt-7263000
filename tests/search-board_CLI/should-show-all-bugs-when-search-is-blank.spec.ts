@@ -5,8 +5,6 @@ import {
   createBugFixture,
   loginAndCreateBugs,
   newRunId,
-  searchField,
-  visibleBugIds,
 } from "./search-board-test-helpers";
 import type { BugFixture } from "../pages/bug-board-page";
 
@@ -23,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterEach(async ({ page }) => {
-  await cleanupBugs(page, fixtures);
+  await cleanupBugs(new BugBoardPage(page), fixtures);
 });
 
 test("should-show-all-bugs-when-search-is-blank", async ({ page }) => {
@@ -32,11 +30,9 @@ test("should-show-all-bugs-when-search-is-blank", async ({ page }) => {
     fixtures.map(async (fixture) => (await board.readBugRow(fixture.title)).id)
   );
 
-  await expect(searchField(page)).toHaveValue("");
-  await expect(await visibleBugIds(page)).toEqual(
-    expect.arrayContaining([...initialBugIds, ...fixtureIds])
-  );
-  await expect(page.getByText("No bugs matched.", { exact: true })).toHaveCount(
-    0
-  );
+  await expect(board.searchField).toHaveValue("");
+  await expect
+    .poll(() => board.visibleBugIds())
+    .toEqual(expect.arrayContaining([...initialBugIds, ...fixtureIds]));
+  await expect(board.noResultsMessage).toHaveCount(0);
 });

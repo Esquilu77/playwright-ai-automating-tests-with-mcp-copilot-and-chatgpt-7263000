@@ -5,7 +5,6 @@ import {
   createBugFixture,
   loginAndCreateBugs,
   newRunId,
-  searchField,
 } from "./search-board-test-helpers";
 
 let fixtures: BugFixture[] = [];
@@ -22,23 +21,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterEach(async ({ page }) => {
-  await cleanupBugs(page, fixtures);
+  await cleanupBugs(new BugBoardPage(page), fixtures);
 });
 
 test("should-show-no-bugs-matched-for-unique-query", async ({ page }) => {
   const board = new BugBoardPage(page);
-  await searchField(page).fill(noMatchQuery);
+  await board.searchFor(noMatchQuery);
 
-  await expect(
-    page.getByText("No bugs matched.", { exact: true })
-  ).toBeVisible();
-  await expect(
-    page
-      .getByRole("table", { name: "Bugs" })
-      .getByRole("rowgroup")
-      .nth(1)
-      .getByRole("button")
-  ).toHaveCount(0);
+  await expect(board.noResultsMessage).toBeVisible();
+  await expect(board.openBugRows).toHaveCount(0);
   for (const fixture of fixtures) {
     await expect(board.bugRow(fixture.title)).toHaveCount(0);
   }

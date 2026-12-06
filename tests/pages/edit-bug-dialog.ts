@@ -1,41 +1,57 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from "@playwright/test";
 
 export class EditBugDialog {
-  constructor(private readonly page: Page) { }
+  constructor(private readonly page: Page) {}
 
   get dialog(): Locator {
-    return this.page.getByRole('dialog', { name: /^Edit bug #\d+$/ });
+    return this.page.getByRole("dialog", { name: /^Edit bug #\d+$/ });
   }
 
   get heading(): Locator {
-    return this.dialog.getByRole('heading', { level: 2 });
+    return this.dialog.getByRole("heading", { level: 2 });
   }
 
-  field(name: 'ID' | 'Title' | 'Owner' | 'Description'): Locator {
-    return this.dialog.getByRole('textbox', { name });
+  field(name: "ID" | "Title" | "Owner" | "Description"): Locator {
+    return this.dialog.getByRole("textbox", { name });
   }
 
   get severity(): Locator {
-    return this.dialog.getByRole('combobox', { name: 'Severity' });
+    return this.dialog.getByRole("combobox", { name: "Severity" });
+  }
+
+  get selectedSeverityOption(): Locator {
+    return this.severity.locator("option:checked");
+  }
+
+  get state(): Locator {
+    return this.dialog.getByLabel("State");
   }
 
   get closeButton(): Locator {
-    return this.dialog.getByRole('button', { name: 'Close' });
+    return this.dialog.getByRole("button", { name: "Close" });
+  }
+
+  get deleteButton(): Locator {
+    return this.dialog.getByRole("button", { name: "Delete", exact: true });
   }
 
   async fillField(
-    name: 'Title' | 'Owner' | 'Description',
-    value: string,
+    name: "Title" | "Owner" | "Description",
+    value: string
   ): Promise<void> {
     await this.field(name).fill(value);
   }
 
-  async selectSeverity(severity: 'HIGH' | 'MID' | 'LOW'): Promise<void> {
+  async selectSeverity(severity: "HIGH" | "MID" | "LOW"): Promise<void> {
     await this.severity.selectOption(severity.toLowerCase());
   }
 
+  async selectState(state: "open" | "closed"): Promise<void> {
+    await this.state.selectOption(state);
+  }
+
   async severityOptionLabels(): Promise<string[]> {
-    return this.severity.locator('option').allTextContents();
+    return this.severity.locator("option").allTextContents();
   }
 
   async severityTextColor(): Promise<string> {
@@ -47,10 +63,26 @@ export class EditBugDialog {
   }
 
   async pressEscape(): Promise<void> {
-    await this.page.keyboard.press('Escape');
+    await this.page.keyboard.press("Escape");
   }
 
-  action(name: 'Save' | 'Cancel'): Locator {
-    return this.dialog.getByRole('button', { name, exact: true });
+  async save(): Promise<void> {
+    await this.action("Save").click();
+  }
+
+  async cancel(): Promise<void> {
+    await this.action("Cancel").click();
+  }
+
+  async delete(): Promise<void> {
+    await this.deleteButton.click();
+  }
+
+  async close(): Promise<void> {
+    await this.closeButton.click();
+  }
+
+  action(name: "Save" | "Cancel"): Locator {
+    return this.dialog.getByRole("button", { name, exact: true });
   }
 }

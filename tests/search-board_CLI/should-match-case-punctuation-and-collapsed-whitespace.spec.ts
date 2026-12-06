@@ -5,7 +5,6 @@ import {
   createBugFixture,
   loginAndCreateBugs,
   newRunId,
-  searchField,
 } from "./search-board-test-helpers";
 
 let fixtures: BugFixture[] = [];
@@ -23,29 +22,28 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterEach(async ({ page }) => {
-  await cleanupBugs(page, fixtures);
+  await cleanupBugs(new BugBoardPage(page), fixtures);
 });
 
 test("should-match-case-punctuation-and-collapsed-whitespace", async ({
   page,
 }) => {
   const board = new BugBoardPage(page);
-  const search = searchField(page);
 
-  await search.fill("LOGIN");
+  await board.searchFor("LOGIN");
   await expect(board.bugRow(fixtures[0].title)).toBeVisible();
   await expect(board.bugRow(fixtures[1].title)).toBeVisible();
   await expect(board.bugRow(fixtures[4].title)).toHaveCount(0);
 
-  await search.fill("Double spacing");
+  await board.searchFor("Double spacing");
   await expect(board.bugRow(fixtures[2].title)).toBeVisible();
   await expect(board.bugRow(fixtures[4].title)).toHaveCount(0);
 
-  await search.fill("single    spacing");
+  await board.searchFor("single    spacing");
   await expect(board.bugRow(fixtures[3].title)).toBeVisible();
   await expect(board.bugRow(fixtures[4].title)).toHaveCount(0);
 
-  await search.fill("log-in");
+  await board.searchFor("log-in");
   await expect(board.bugRow(fixtures[0].title)).toBeVisible();
   await expect(board.bugRow(fixtures[1].title)).toBeVisible();
 });

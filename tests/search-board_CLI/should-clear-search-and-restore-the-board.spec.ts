@@ -5,7 +5,6 @@ import {
   createBugFixture,
   loginAndCreateBugs,
   newRunId,
-  searchField,
 } from "./search-board-test-helpers";
 
 let fixtures: BugFixture[] = [];
@@ -23,28 +22,24 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterEach(async ({ page }) => {
-  await cleanupBugs(page, fixtures);
+  await cleanupBugs(new BugBoardPage(page), fixtures);
 });
 
 test("should-clear-search-and-restore-the-board", async ({ page }) => {
   const board = new BugBoardPage(page);
-  const search = searchField(page);
-  const clearButton = page.getByRole("button", { name: "Clear search" });
 
-  await search.fill(query);
+  await board.searchFor(query);
   await expect(board.bugRow(fixtures[0].title)).toBeVisible();
   await expect(board.bugRow(fixtures[1].title)).toBeVisible();
   await expect(board.bugRow(fixtures[2].title)).toHaveCount(0);
-  await expect(clearButton).toBeVisible();
+  await expect(board.clearSearchButton).toBeVisible();
 
-  await clearButton.click();
+  await board.clickClearSearch();
 
-  await expect(search).toHaveValue("");
+  await expect(board.searchField).toHaveValue("");
   for (const fixture of fixtures) {
     await expect(board.bugRow(fixture.title)).toBeVisible();
   }
-  await expect(page.getByText("No bugs matched.", { exact: true })).toHaveCount(
-    0
-  );
-  await expect(clearButton).toBeHidden();
+  await expect(board.noResultsMessage).toHaveCount(0);
+  await expect(board.clearSearchButton).toBeHidden();
 });
