@@ -110,6 +110,7 @@ Checklists are updated as each feature is completed. After each feature, the AI 
 - [x] Backend implemented (N/A – client-side filter)
 - [x] Frontend implemented (search in title bar left of New Bug; live filter by title; case insensitive, collapse whitespace, normalize punctuation; X clear; sort preserved; no-results message)
 - [x] Linter/errors resolved
+- [x] CLI test plan written in `specs/testing/search-board_CLI.md`
 
 ---
 
