@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { BugBoardPage } from '../../tests/pages/bug-board-page';
-import { EditBugDialog } from '../../tests/pages/edit-bug-dialog';
-import { LoginPage } from '../../tests/pages/login-page';
+import { BugBoardPage } from '../../pages/bug-board-page';
+import { EditBugDialog } from '../../pages/edit-bug-dialog';
+import { LoginPage } from '../../pages/login-page';
 
 test.describe('Edit bug', () => {
   test('opens a bug from the board', async ({ page }) => {

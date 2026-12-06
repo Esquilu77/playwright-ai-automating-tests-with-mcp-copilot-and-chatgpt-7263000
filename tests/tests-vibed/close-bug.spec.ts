@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const users = JSON.parse(
-  readFileSync(new URL('../users.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../users.json', import.meta.url), 'utf8'),
 ) as Array<{ username: string; password: string }>;
 
 test.use({ video: 'on' });
