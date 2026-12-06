@@ -111,6 +111,7 @@ Checklists are updated as each feature is completed. After each feature, the AI 
 - [x] Frontend implemented (search in title bar left of New Bug; live filter by title; case insensitive, collapse whitespace, normalize punctuation; X clear; sort preserved; no-results message)
 - [x] Linter/errors resolved
 - [x] CLI test plan written in `specs/testing/search-board_CLI.md`
+- [x] CLI Playwright tests generated and run in `tests/search-board_CLI/` (5 pass; the punctuation-normalization scenario exposes a `log-in` matching defect left unchanged at user direction)
 
 ---
 
