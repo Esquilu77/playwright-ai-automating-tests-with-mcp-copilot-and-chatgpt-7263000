@@ -1,12 +1,11 @@
-import { test, expect } from "@playwright/test";
-import { LoginPage } from "./pages/login-page";
+import { test, expect } from "./fixtures/page-fixtures";
 
 test.describe("Seed tests", () => {
   test(
     "login with the first user from users.json",
     { tag: "@seed" },
-    async ({ page }) => {
-      await new LoginPage(page).loginAsFirstUser();
+    async ({ page, loginPage }) => {
+      await loginPage.loginAsFirstUser();
 
       await expect(page).toHaveURL(/\/board$/);
     }

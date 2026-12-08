@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { BugBoardPage, type BugFixture } from "../pages/bug-board-page";
+import { expect, test } from "../fixtures/page-fixtures";
+import type { BugFixture } from "../pages/bug-board-page";
 import {
   cleanupBugs,
   createBugFixture,
@@ -10,7 +10,7 @@ import {
 let fixtures: BugFixture[] = [];
 let query = "";
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, loginPage, bugBoardPage }) => {
   const runId = newRunId();
   query = `SearchFilter-${runId}`;
   fixtures = [
@@ -21,15 +21,14 @@ test.beforeEach(async ({ page }) => {
       `This description contains ${query}, but its title does not.`
     ),
   ];
-  await loginAndCreateBugs(page, fixtures);
+  await loginAndCreateBugs(page, loginPage, bugBoardPage, fixtures);
 });
 
-test.afterEach(async ({ page }) => {
-  await cleanupBugs(new BugBoardPage(page), fixtures);
+test.afterEach(async ({ bugBoardPage }) => {
+  await cleanupBugs(bugBoardPage, fixtures);
 });
 
-test("should-filter-by-title-as-query-is-typed", async ({ page }) => {
-  const board = new BugBoardPage(page);
+test("should-filter-by-title-as-query-is-typed", async ({ bugBoardPage: board }) => {
   await board.typeSearch(query);
 
   await expect(board.bugRow(fixtures[0].title)).toBeVisible();

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { BugBoardPage, type BugFixture } from "../pages/bug-board-page";
+import { expect, test } from "../fixtures/page-fixtures";
+import type { BugFixture } from "../pages/bug-board-page";
 import {
   cleanupBugs,
   createBugFixture,
@@ -9,7 +9,7 @@ import {
 
 let fixtures: BugFixture[] = [];
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, loginPage, bugBoardPage }) => {
   const runId = newRunId();
   fixtures = [
     createBugFixture(`SearchBoard Login fails ${runId}`),
@@ -18,17 +18,16 @@ test.beforeEach(async ({ page }) => {
     createBugFixture(`SearchBoard Single spacing ${runId}`),
     createBugFixture(`SearchBoard unrelated ${runId}`),
   ];
-  await loginAndCreateBugs(page, fixtures);
+  await loginAndCreateBugs(page, loginPage, bugBoardPage, fixtures);
 });
 
-test.afterEach(async ({ page }) => {
-  await cleanupBugs(new BugBoardPage(page), fixtures);
+test.afterEach(async ({ bugBoardPage }) => {
+  await cleanupBugs(bugBoardPage, fixtures);
 });
 
 test("should-match-case-punctuation-and-collapsed-whitespace", async ({
-  page,
+  bugBoardPage: board,
 }) => {
-  const board = new BugBoardPage(page);
 
   await board.searchFor("LOGIN");
   await expect(board.bugRow(fixtures[0].title)).toBeVisible();

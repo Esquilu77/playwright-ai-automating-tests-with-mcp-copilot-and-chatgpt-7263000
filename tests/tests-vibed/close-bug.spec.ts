@@ -1,8 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
-import { BugBoardPage } from "../pages/bug-board-page";
-import { EditBugDialog } from "../pages/edit-bug-dialog";
-import { LoginPage } from "../pages/login-page";
+import { expect, test } from "../fixtures/page-fixtures";
 
 const users = JSON.parse(
   readFileSync(new URL("../../users.json", import.meta.url), "utf8")
@@ -10,17 +7,20 @@ const users = JSON.parse(
 
 test.use({ video: "on" });
 
-test("logs in and closes an existing bug", async ({ page }) => {
+test("logs in and closes an existing bug", async ({
+  page,
+  loginPage,
+  bugBoardPage,
+  editBugDialog,
+}) => {
   const user = users[0];
-  const board = new BugBoardPage(page);
-  const editDialog = new EditBugDialog(page);
 
   const bugsResponsePromise = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/bugs") &&
       response.request().method() === "GET"
   );
-  await new LoginPage(page).loginAsFirstUser();
+  await loginPage.loginAsFirstUser();
   await expect(page).toHaveURL(/\/board$/);
 
   const bugsResponse = await bugsResponsePromise;
@@ -55,41 +55,41 @@ test("logs in and closes an existing bug", async ({ page }) => {
         response.url().endsWith("/api/bugs") &&
         response.request().method() === "GET"
     );
-    await board.reload();
+    await bugBoardPage.reload();
     await reloadResponsePromise;
   }
 
-  const targetBugRow = board.bugRowById(targetBug.id);
+  const targetBugRow = bugBoardPage.bugRowById(targetBug.id);
   await expect(targetBugRow).toHaveCount(1);
-  const openBugCountBefore = await board.openBugRows.count();
+  const openBugCountBefore = await bugBoardPage.openBugRows.count();
 
-  await board.openBugById(targetBug.id);
-  await expect(editDialog.dialog).toBeVisible();
-  await editDialog.selectState("closed");
+  await bugBoardPage.openBugById(targetBug.id);
+  await expect(editBugDialog.dialog).toBeVisible();
+  await editBugDialog.selectState("closed");
 
   const updateResponsePromise = page.waitForResponse(
     (response) =>
       response.url().endsWith(`/api/bugs/${targetBug.id}`) &&
       response.request().method() === "PUT"
   );
-  const saveButton = editDialog.action("Save");
+  const saveButton = editBugDialog.action("Save");
   await expect(saveButton).toBeEnabled();
-  await editDialog.save();
+  await editBugDialog.save();
 
   const updateResponse = await updateResponsePromise;
   expect(updateResponse.status()).toBe(200);
   await expect(await updateResponse.json()).toMatchObject({ state: "CLOSED" });
-  await expect(editDialog.dialog).toBeHidden();
+  await expect(editBugDialog.dialog).toBeHidden();
   await expect(targetBugRow).toHaveCount(0);
-  await expect(board.openBugRows).toHaveCount(openBugCountBefore - 1);
+  await expect(bugBoardPage.openBugRows).toHaveCount(openBugCountBefore - 1);
 
   const reloadResponsePromise = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/bugs") &&
       response.request().method() === "GET"
   );
-  await board.reload();
+  await bugBoardPage.reload();
   await reloadResponsePromise;
   await expect(targetBugRow).toHaveCount(0);
-  await expect(board.openBugRows).toHaveCount(openBugCountBefore - 1);
+  await expect(bugBoardPage.openBugRows).toHaveCount(openBugCountBefore - 1);
 });

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { BugBoardPage, type BugFixture } from "../pages/bug-board-page";
+import { expect, test } from "../fixtures/page-fixtures";
+import type { BugFixture } from "../pages/bug-board-page";
 import {
   cleanupBugs,
   createBugFixture,
@@ -10,22 +10,21 @@ import {
 let fixtures: BugFixture[] = [];
 let noMatchQuery = "";
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, loginPage, bugBoardPage }) => {
   const runId = newRunId();
   noMatchQuery = `NoMatch-${runId}`;
   fixtures = [
     createBugFixture(`SearchBoard no-results Alpha ${runId}`),
     createBugFixture(`SearchBoard no-results Beta ${runId}`),
   ];
-  await loginAndCreateBugs(page, fixtures);
+  await loginAndCreateBugs(page, loginPage, bugBoardPage, fixtures);
 });
 
-test.afterEach(async ({ page }) => {
-  await cleanupBugs(new BugBoardPage(page), fixtures);
+test.afterEach(async ({ bugBoardPage }) => {
+  await cleanupBugs(bugBoardPage, fixtures);
 });
 
-test("should-show-no-bugs-matched-for-unique-query", async ({ page }) => {
-  const board = new BugBoardPage(page);
+test("should-show-no-bugs-matched-for-unique-query", async ({ bugBoardPage: board }) => {
   await board.searchFor(noMatchQuery);
 
   await expect(board.noResultsMessage).toBeVisible();

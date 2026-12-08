@@ -1,13 +1,12 @@
-import { expect, test } from "@playwright/test";
-import { BugBoardPage } from "../../pages/bug-board-page";
-import { EditBugDialog } from "../../pages/edit-bug-dialog";
-import { LoginPage } from "../../pages/login-page";
+import { expect, test } from "../../fixtures/page-fixtures";
 
 test.describe("Edit bug", () => {
-  test("opens a bug from the board", async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    const boardPage = new BugBoardPage(page);
-    const editBugDialog = new EditBugDialog(page);
+  test("opens a bug from the board", async ({
+    page,
+    loginPage,
+    bugBoardPage,
+    editBugDialog,
+  }) => {
     const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const fixture = {
       title: `Open bug from board ${uniqueSuffix}`,
@@ -20,9 +19,9 @@ test.describe("Edit bug", () => {
     await expect(page).toHaveURL(/\/board$/);
 
     try {
-      await boardPage.createBug(fixture);
+      await bugBoardPage.createBug(fixture);
 
-      const boardValues = await boardPage.readBugRow(fixture.title);
+      const boardValues = await bugBoardPage.readBugRow(fixture.title);
       expect(boardValues).toEqual({
         id: expect.stringMatching(/^\d+$/),
         severity: fixture.severity,
@@ -30,7 +29,7 @@ test.describe("Edit bug", () => {
         owner: fixture.owner,
       });
 
-      await boardPage.openBug(fixture.title);
+      await bugBoardPage.openBug(fixture.title);
 
       await expect(editBugDialog.dialog).toBeVisible();
       await expect(editBugDialog.heading).toHaveText(
@@ -52,7 +51,7 @@ test.describe("Edit bug", () => {
       await expect(editBugDialog.action("Cancel")).toBeVisible();
       await expect(editBugDialog.action("Save")).toBeDisabled();
     } finally {
-      await boardPage.deleteBug(fixture.title);
+      await bugBoardPage.deleteBug(fixture.title);
     }
   });
 });

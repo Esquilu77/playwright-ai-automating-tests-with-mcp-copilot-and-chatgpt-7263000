@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
-import { BugBoardPage, type BugFixture } from "../pages/bug-board-page";
-import { LoginPage } from "../pages/login-page";
+import { expect, test } from "../fixtures/page-fixtures";
+import type { BugFixture } from "../pages/bug-board-page";
 
 const users = JSON.parse(
   readFileSync(new URL("../../users.json", import.meta.url), "utf8")
@@ -9,7 +8,7 @@ const users = JSON.parse(
 
 test.use({ baseURL: "http://localhost:5173", video: "on" });
 
-test("logs in and creates a bug", async ({ page }) => {
+test("logs in and creates a bug", async ({ page, loginPage, bugBoardPage }) => {
   const user = users[0];
   const bug: BugFixture = {
     title: `Playwright test bug ${Date.now()}`,
@@ -17,17 +16,14 @@ test("logs in and creates a bug", async ({ page }) => {
     owner: user.username,
     description: "Created by the Playwright end-to-end test.",
   };
-  const loginPage = new LoginPage(page);
-  const board = new BugBoardPage(page);
-
   await loginPage.loginAsFirstUser();
   await expect(page).toHaveURL(/\/board$/);
 
-  await board.openCreateBugDialog();
-  await expect(board.createDialog).toBeVisible();
-  await expect(board.createDialogOwner).toHaveValue(user.username);
+  await bugBoardPage.openCreateBugDialog();
+  await expect(bugBoardPage.createDialog).toBeVisible();
+  await expect(bugBoardPage.createDialogOwner).toHaveValue(user.username);
 
-  const response = await board.submitNewBug(bug);
+  const response = await bugBoardPage.submitNewBug(bug);
   expect(response.status()).toBe(201);
   await expect(await response.json()).toMatchObject({
     title: bug.title,

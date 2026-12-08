@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
-import { BugBoardPage, type BugFixture } from "../pages/bug-board-page";
-import { EditBugDialog } from "../pages/edit-bug-dialog";
-import { LoginPage } from "../pages/login-page";
+import { expect, test } from "../fixtures/page-fixtures";
+import type { BugFixture } from "../pages/bug-board-page";
 
 const users = JSON.parse(
   readFileSync(new URL("../../users.json", import.meta.url), "utf8")
@@ -19,23 +17,23 @@ const bug: BugFixture = {
 // spec: specs/testing/delete-bug_CLI.md
 // seed: tests/seed.spec.ts
 test.describe("Delete bug", () => {
-  test.beforeEach(async ({ page }) => {
-    await new LoginPage(page).loginAsFirstUser();
+  test.beforeEach(async ({ page, loginPage, bugBoardPage }) => {
+    await loginPage.loginAsFirstUser();
     await expect(page).toHaveURL(/\/board$/);
-    await new BugBoardPage(page).createBug(bug);
+    await bugBoardPage.createBug(bug);
   });
 
-  test.afterEach(async ({ page }) => {
-    await new BugBoardPage(page).deleteBug(bug.title);
+  test.afterEach(async ({ bugBoardPage }) => {
+    await bugBoardPage.deleteBug(bug.title);
   });
 
-  test("should-show-delete-button-for-fresh-bug", async ({ page }) => {
-    const board = new BugBoardPage(page);
-    const editDialog = new EditBugDialog(page);
-
-    await expect(board.bugRow(bug.title)).toBeVisible();
-    await board.openBug(bug.title);
-    await expect(editDialog.dialog).toBeVisible();
-    await expect(editDialog.deleteButton).toBeVisible();
+  test("should-show-delete-button-for-fresh-bug", async ({
+    bugBoardPage,
+    editBugDialog,
+  }) => {
+    await expect(bugBoardPage.bugRow(bug.title)).toBeVisible();
+    await bugBoardPage.openBug(bug.title);
+    await expect(editBugDialog.dialog).toBeVisible();
+    await expect(editBugDialog.deleteButton).toBeVisible();
   });
 });

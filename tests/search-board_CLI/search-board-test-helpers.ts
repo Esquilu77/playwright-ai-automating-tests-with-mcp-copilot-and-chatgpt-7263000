@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { BugBoardPage, type BugFixture } from "../pages/bug-board-page";
-import { LoginPage } from "../pages/login-page";
+import type { LoginPage } from "../pages/login-page";
 
 const users = JSON.parse(
   readFileSync(new URL("../../users.json", import.meta.url), "utf8")
@@ -25,12 +25,13 @@ export function createBugFixture(
 
 export async function loginAndCreateBugs(
   page: Page,
+  loginPage: LoginPage,
+  board: BugBoardPage,
   fixtures: BugFixture[]
 ): Promise<string[]> {
-  await new LoginPage(page).loginAsFirstUser();
+  await loginPage.loginAsFirstUser();
   await expect(page).toHaveURL(/\/board$/);
 
-  const board = new BugBoardPage(page);
   const initialBugIds = await board.visibleBugIds();
   for (const fixture of fixtures) {
     await board.createBug(fixture);

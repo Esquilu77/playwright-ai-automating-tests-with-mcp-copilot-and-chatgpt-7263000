@@ -1,7 +1,9 @@
-import { expect, test } from "@playwright/test";
-import { BugBoardPage, type BugFixture } from "../../pages/bug-board-page";
-import { EditBugDialog } from "../../pages/edit-bug-dialog";
-import { LoginPage } from "../../pages/login-page";
+import { expect, test } from "../../fixtures/page-fixtures";
+import type { BugFixture } from "../../pages/bug-board-page";
+import type { BugBoardPage } from "../../pages/bug-board-page";
+import type { EditBugDialog } from "../../pages/edit-bug-dialog";
+import type { LoginPage } from "../../pages/login-page";
+import type { Page } from "@playwright/test";
 
 test.use({ video: "on" });
 
@@ -17,11 +19,12 @@ function createFixture(severity: BugFixture["severity"] = "MID"): BugFixture {
 }
 
 async function arrangeFixture(
-  page: import("@playwright/test").Page,
+  page: Page,
+  loginPage: LoginPage,
   board: BugBoardPage,
   fixture: BugFixture
 ): Promise<void> {
-  await new LoginPage(page).loginAsFirstUser();
+  await loginPage.loginAsFirstUser();
   await expect(page).toHaveURL(/\/board$/);
   await board.createBug(fixture);
 }
@@ -39,14 +42,15 @@ async function expectDialogValues(
 test.describe("Edit bug scenarios 1.2 to 1.10", () => {
   test("1.2 keeps the ID read-only and other bug fields editable", async ({
     page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
   }) => {
     const fixture = createFixture();
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
       });
 
       await test.step("Act", async () => {
@@ -69,14 +73,15 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
 
   test("1.3 applies the HIGH severity color in the edit modal", async ({
     page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
   }) => {
     const fixture = createFixture("HIGH");
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
       });
 
       await test.step("Act", async () => {
@@ -100,14 +105,15 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
 
   test("1.4 applies the MID severity color in the edit modal", async ({
     page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
   }) => {
     const fixture = createFixture("MID");
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
       });
 
       await test.step("Act", async () => {
@@ -127,14 +133,15 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
 
   test("1.5 applies the LOW severity color in the edit modal", async ({
     page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
   }) => {
     const fixture = createFixture("LOW");
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
       });
 
       await test.step("Act", async () => {
@@ -154,15 +161,16 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
 
   test("1.6 preserves unsaved edits when the backdrop is clicked", async ({
     page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
   }) => {
     const fixture = createFixture();
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
     const changedTitle = `${fixture.title} changed`;
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
         await board.openBug(fixture.title);
         await dialog.fillField("Title", changedTitle);
       });
@@ -180,17 +188,20 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
     }
   });
 
-  test("1.7 saves title and severity changes", async ({ page }) => {
+  test("1.7 saves title and severity changes", async ({
+    page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
+  }) => {
     const fixture = createFixture("MID");
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
     const editedTitle = `${fixture.title} edited`;
     const cleanupTitle = editedTitle;
     const boardValues = { id: "", severity: "", title: "", owner: "" };
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
         boardValues.id = (await board.readBugRow(fixture.title)).id;
         await board.openBug(fixture.title);
         await dialog.fillField("Title", editedTitle);
@@ -225,15 +236,18 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
     }
   });
 
-  test("1.8 cancels edits without saving them", async ({ page }) => {
+  test("1.8 cancels edits without saving them", async ({
+    page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
+  }) => {
     const fixture = createFixture("MID");
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
     const changedTitle = `${fixture.title} changed`;
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
         await board.openBug(fixture.title);
         await dialog.fillField("Title", changedTitle);
         await dialog.selectSeverity("HIGH");
@@ -253,15 +267,18 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
     }
   });
 
-  test("1.9 closes with X without saving edits", async ({ page }) => {
+  test("1.9 closes with X without saving edits", async ({
+    page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
+  }) => {
     const fixture = createFixture("MID");
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
     const changedTitle = `${fixture.title} changed`;
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
         await board.openBug(fixture.title);
         await dialog.fillField("Title", changedTitle);
         await dialog.selectSeverity("HIGH");
@@ -281,15 +298,18 @@ test.describe("Edit bug scenarios 1.2 to 1.10", () => {
     }
   });
 
-  test("1.10 closes with Escape without saving edits", async ({ page }) => {
+  test("1.10 closes with Escape without saving edits", async ({
+    page,
+    loginPage,
+    bugBoardPage: board,
+    editBugDialog: dialog,
+  }) => {
     const fixture = createFixture("MID");
-    const board = new BugBoardPage(page);
-    const dialog = new EditBugDialog(page);
     const changedTitle = `${fixture.title} changed`;
 
     try {
       await test.step("Arrange", async () => {
-        await arrangeFixture(page, board, fixture);
+        await arrangeFixture(page, loginPage, board, fixture);
         await board.openBug(fixture.title);
         await dialog.fillField("Title", changedTitle);
         await dialog.selectSeverity("HIGH");
