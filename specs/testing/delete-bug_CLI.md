@@ -2,7 +2,14 @@
 
 ## Application Overview
 
-BuggyBoard is a bug-tracking web app. Authenticated users create bugs from the board and open a bug's edit dialog by selecting its board row. This plan verifies the Delete action is available and that deleting a freshly created bug closes the dialog, removes the row, and remains removed after reload. Each scenario starts from the authenticated board seed and creates its own uniquely titled bug through the UI before testing deletion behavior.
+Authenticated users can open a bug's edit modal from the board. Clicking Delete opens a confirmation modal; the bug must remain in place unless the user confirms. Cancel, the confirmation modal's close control, and Escape all dismiss confirmation without deleting the bug. Each scenario starts from the authenticated board seed and creates its own uniquely titled bug through the UI.
+
+## Test Setup and Isolation
+
+- **Seed:** `tests/seed.spec.ts` logs in and opens the board.
+- Create a fresh bug for each scenario with a unique title, valid severity, the current user as owner, and a non-empty description.
+- Use the existing page-object fixtures for board and edit-modal interactions. Extend the page objects as needed to interact with and assert on the confirmation modal.
+- Clean up any scenario bug that remains after the test, confirming deletion through the UI. Do not rely on another scenario's data.
 
 ## Test Scenarios
 
@@ -12,40 +19,69 @@ BuggyBoard is a bug-tracking web app. Authenticated users create bugs from the b
 
 #### 1.1. should-show-delete-button-for-fresh-bug
 
-**File:** `tests/delete-bug/should-show-delete-button-for-fresh-bug.spec.ts`
+**File:** `tests/delete-bug_CLI/should-show-delete-button-for-fresh-bug.spec.ts`
 
-**Purpose:** Verify that a bug's edit dialog provides the Delete action.
+**Steps:**
+  1. Create a fresh bug and save it.
+    - expect: The new bug appears on the board.
+  2. Open the board row matching the fresh bug's unique title.
+    - expect: The edit modal for that bug is displayed.
+    - expect: The edit modal displays the "Delete" button.
 
-**Preconditions:**
-- `tests/seed.spec.ts` has authenticated the user and opened the board.
-- The test will create its own fresh bug; it does not depend on existing board data.
+#### 1.2. should-open-confirmation-without-deleting-bug
 
-**Steps (Arrange–Act–Assert):**
+**File:** `tests/delete-bug_CLI/should-open-confirmation-without-deleting-bug.spec.ts`
 
-- **Arrange:** Create a fresh bug through the "New Bug" dialog with a unique test title, a valid severity, the current user as owner, and a non-empty description. Save it.
-- **Act:** Open the board row matching the unique title created in Arrange.
-- **Assert:**
-  - The fresh bug appears in the board after it is created.
-  - Its edit dialog opens.
-  - The edit dialog displays the "Delete" button.
+**Steps:**
+  1. Create a fresh bug and open its edit modal.
+    - expect: The bug appears on the board.
+  2. Click the "Delete" button in the edit modal.
+    - expect: A "Delete bug?" confirmation modal is displayed.
+    - expect: The confirmation modal provides "Cancel" and "Delete bug" actions.
+    - expect: The bug remains on the board until deletion is confirmed.
 
-#### 1.2. should-delete-fresh-bug-and-keep-it-absent-after-reload
+#### 1.3. should-cancel-delete-and-keep-bug
 
-**File:** `tests/delete-bug/should-delete-fresh-bug-and-keep-it-absent-after-reload.spec.ts`
+**File:** `tests/delete-bug_CLI/should-cancel-delete-and-keep-bug.spec.ts`
 
-**Purpose:** Verify that deleting a bug created by this test closes the edit dialog, removes the bug from the board, and persists after reload.
+**Steps:**
+  1. Create a fresh bug and open its edit modal.
+  2. Click the "Delete" button, then click "Cancel" in the confirmation modal.
+    - expect: The confirmation modal closes.
+    - expect: The edit modal remains open.
+    - expect: The bug remains on the board.
 
-**Preconditions:**
-- `tests/seed.spec.ts` has authenticated the user and opened the board.
-- The test will create its own fresh bug; it does not depend on existing board data.
+#### 1.4. should-close-confirmation-and-keep-bug
 
-**Steps (Arrange–Act–Assert):**
+**File:** `tests/delete-bug_CLI/should-close-confirmation-and-keep-bug.spec.ts`
 
-- **Arrange:** Create a fresh bug through the "New Bug" dialog with a unique test title, a valid severity, the current user as owner, and a non-empty description. Save it, then open the board row matching its unique title.
-- **Act:** Click the exact "Delete" button in the edit dialog.
-- **Assert:**
-  - The fresh bug appeared in the board after it was created.
-  - The edit dialog closes.
-  - The uniquely titled bug is no longer displayed on the board.
-- **Act (persistence check):** Reload the board page.
-- **Assert:** The uniquely titled bug remains absent after reload.
+**Steps:**
+  1. Create a fresh bug and open its edit modal.
+  2. Click the "Delete" button, then click the confirmation modal's "Close" control.
+    - expect: The confirmation modal closes.
+    - expect: The edit modal remains open.
+    - expect: The bug remains on the board.
+
+#### 1.5. should-dismiss-confirmation-with-escape-and-keep-bug
+
+**File:** `tests/delete-bug_CLI/should-dismiss-confirmation-with-escape-and-keep-bug.spec.ts`
+
+**Steps:**
+  1. Create a fresh bug and open its edit modal.
+  2. Click the "Delete" button, then press Escape.
+    - expect: The confirmation modal closes.
+    - expect: The edit modal remains open.
+    - expect: The bug remains on the board.
+
+#### 1.6. should-confirm-delete-and-keep-bug-absent-after-reload
+
+**File:** `tests/delete-bug_CLI/should-confirm-delete-and-keep-bug-absent-after-reload.spec.ts`
+
+**Steps:**
+  1. Create a fresh bug and open its edit modal.
+    - expect: The bug appears on the board.
+  2. Click the "Delete" button, then click "Delete bug" in the confirmation modal.
+    - expect: The confirmation and edit modals close.
+    - expect: The bug no longer appears on the board.
+  3. Reload the board.
+    - expect: The bug remains absent.
