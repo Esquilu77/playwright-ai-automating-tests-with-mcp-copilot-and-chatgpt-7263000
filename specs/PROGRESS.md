@@ -135,4 +135,12 @@ Checklists are updated as each feature is completed. After each feature, the AI 
 
 ---
 
+---
+
+## REST API test plan
+
+- [x] HTTP-level Playwright coverage added for API routes and error cases
+- [x] Each test creates unique records as needed and cleans up its own records
+- [x] REST API tests and full Playwright suite pass
+
 _(Add one section per feature; copy the checklist template above.)_
