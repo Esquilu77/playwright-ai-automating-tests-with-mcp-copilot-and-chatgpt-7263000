@@ -43,6 +43,10 @@ export class BugBoardPage {
     return this.page.getByRole("dialog", { name: /^Edit bug #\d+$/ });
   }
 
+  get deleteConfirmationDialog(): Locator {
+    return this.page.getByRole("dialog", { name: "Delete bug?" });
+  }
+
   get openBugRows(): Locator {
     return this.page
       .getByRole("table", { name: "Bugs" })
@@ -170,21 +174,31 @@ export class BugBoardPage {
   }
 
   async deleteBug(title: string, alternateTitle?: string): Promise<void> {
-    if (!(await this.editDialog.isVisible())) {
-      const rowTitle =
-        (await this.bugRow(title).count()) > 0 ? title : alternateTitle;
+    let targetTitle = title;
+    const confirmationOpen = await this.deleteConfirmationDialog.isVisible();
+    const editDialogOpen = await this.editDialog.isVisible();
 
-      if (!rowTitle || (await this.bugRow(rowTitle).count()) === 0) {
+    if (!confirmationOpen && !editDialogOpen) {
+      targetTitle =
+        (await this.bugRow(title).count()) > 0 ? title : (alternateTitle ?? "");
+
+      if (!targetTitle || (await this.bugRow(targetTitle).count()) === 0) {
         return;
       }
 
-      await this.openBug(rowTitle);
+      await this.openBug(targetTitle);
     }
 
-    await this.editDialog
-      .getByRole("button", { name: "Delete", exact: true })
+    if (!(await this.deleteConfirmationDialog.isVisible())) {
+      await this.editDialog
+        .getByRole("button", { name: "Delete", exact: true })
+        .click();
+    }
+
+    await this.deleteConfirmationDialog
+      .getByRole("button", { name: "Delete bug", exact: true })
       .click();
-    await expect(this.bugRow(title)).toHaveCount(0);
+    await expect(this.bugRow(targetTitle)).toHaveCount(0);
   }
 
   private async readVisibleCellValues(cellIndex: number): Promise<string[]> {

@@ -122,6 +122,7 @@ Checklists are updated as each feature is completed. After each feature, the AI 
 - [x] Frontend implemented (Delete button opens confirmation modal; cancel/X/Escape preserves the bug; confirm deletes, closes modals, and refreshes the board)
 - [x] Linter/errors resolved
 - [x] CLI test plan written in `specs/testing/delete-bug_CLI.md`
+- [x] CLI Playwright tests generated and run (6 pass)
 
 ---
 

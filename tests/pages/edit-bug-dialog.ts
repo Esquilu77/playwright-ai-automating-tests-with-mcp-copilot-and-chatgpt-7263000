@@ -35,6 +35,30 @@ export class EditBugDialog {
     return this.dialog.getByRole("button", { name: "Delete", exact: true });
   }
 
+  get deleteConfirmationDialog(): Locator {
+    return this.page.getByRole("dialog", { name: "Delete bug?" });
+  }
+
+  get confirmDeleteButton(): Locator {
+    return this.deleteConfirmationDialog.getByRole("button", {
+      name: "Delete bug",
+      exact: true,
+    });
+  }
+
+  get cancelDeleteButton(): Locator {
+    return this.deleteConfirmationDialog.getByRole("button", {
+      name: "Cancel",
+      exact: true,
+    });
+  }
+
+  get closeDeleteConfirmationButton(): Locator {
+    return this.deleteConfirmationDialog.getByRole("button", {
+      name: "Close",
+    });
+  }
+
   async fillField(
     name: "Title" | "Owner" | "Description",
     value: string
@@ -74,8 +98,20 @@ export class EditBugDialog {
     await this.action("Cancel").click();
   }
 
-  async delete(): Promise<void> {
+  async requestDelete(): Promise<void> {
     await this.deleteButton.click();
+  }
+
+  async confirmDelete(): Promise<void> {
+    await this.confirmDeleteButton.click();
+  }
+
+  async cancelDelete(): Promise<void> {
+    await this.cancelDeleteButton.click();
+  }
+
+  async closeDeleteConfirmation(): Promise<void> {
+    await this.closeDeleteConfirmationButton.click();
   }
 
   async close(): Promise<void> {

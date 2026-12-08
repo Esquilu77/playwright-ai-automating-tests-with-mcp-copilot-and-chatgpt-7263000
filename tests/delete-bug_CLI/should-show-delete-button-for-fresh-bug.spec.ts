@@ -1,37 +1,31 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "../fixtures/page-fixtures";
-import type { BugFixture } from "../pages/bug-board-page";
+import {
+  cleanupDeleteBug,
+  createDeleteBugFixture,
+  prepareDeleteBug,
+} from "./delete-bug-test-helpers";
 
-const users = JSON.parse(
-  readFileSync(new URL("../../users.json", import.meta.url), "utf8")
-) as Array<{ username: string; password: string }>;
-
-const user = users[0];
-const bug: BugFixture = {
-  title: `Delete button test ${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-  severity: "MID",
-  owner: user.username,
-  description: "Created by the delete-bug Playwright test.",
-};
+const bug = createDeleteBugFixture("show-delete-button");
 
 // spec: specs/testing/delete-bug_CLI.md
 // seed: tests/seed.spec.ts
 test.describe("Delete bug", () => {
   test.beforeEach(async ({ page, loginPage, bugBoardPage }) => {
-    await loginPage.loginAsFirstUser();
-    await expect(page).toHaveURL(/\/board$/);
-    await bugBoardPage.createBug(bug);
+    await prepareDeleteBug(page, loginPage, bugBoardPage, bug);
   });
 
   test.afterEach(async ({ bugBoardPage }) => {
-    await bugBoardPage.deleteBug(bug.title);
+    await cleanupDeleteBug(bugBoardPage, bug);
   });
 
   test("should-show-delete-button-for-fresh-bug", async ({
     bugBoardPage,
     editBugDialog,
   }) => {
+    // 1. Create a fresh bug and save it.
     await expect(bugBoardPage.bugRow(bug.title)).toBeVisible();
+
+    // 2. Open the board row matching the fresh bug's unique title.
     await bugBoardPage.openBug(bug.title);
     await expect(editBugDialog.dialog).toBeVisible();
     await expect(editBugDialog.deleteButton).toBeVisible();
