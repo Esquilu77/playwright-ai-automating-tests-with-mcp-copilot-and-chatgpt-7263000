@@ -4,6 +4,10 @@
 
 Plan browser-based end-to-end coverage for creating a bug from the authenticated BuggyBoard board. The actual board exposes a New Bug action that opens a Create bug dialog with Title, Severity, Owner, and Description controls plus Save, Cancel, and Close controls. Severity defaults to MID; Owner is prefilled with the signed-in user. Valid saves close the dialog and add the created row to the board. Cover required-field feedback and dismissal without persistence. Use the existing login seed (`tests/seed.spec.ts`) to establish an authenticated state; use unique titles and assert only the test-created record so cases remain independent.
 
+## Current Automation Coverage
+
+`tests/tests-vibed/create-bug.spec.ts` covers a valid creation, the default owner, the create response, and visibility of the created row. The remaining dialog, persistence-after-reload, validation, dismissal, backdrop, and severity-choice scenarios below are planned but are not currently automated.
+
 ## Test Scenarios
 
 ### 1. Create a bug

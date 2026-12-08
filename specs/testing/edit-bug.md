@@ -8,6 +8,10 @@ The severity dropdown has only HIGH/MID/LOW options and no blank option, so a bl
 
 `tests/seed.spec.ts` authenticates but does not create bug data. Each scenario must create its own uniquely identifiable bug fixture through the UI and clean it up after the test so tests remain independent. Use page objects under `tests/pages/` (one class per file) for all browser interactions, including fixture setup and cleanup.
 
+## Current Automation Coverage
+
+`tests/tests-vibed/edit-bug/open-edit-bug-modal.spec.ts` and `tests/tests-vibed/edit-bug/scenarios-1-2-to-1-10.spec.ts` cover opening the dialog, editable fields, severity styling, backdrop behavior, save/cancel/X/Escape, and unchanged-save disabling. Save validation for blank fields, owner-only and description-only updates, and reverted or multiple-field changes remain unautomated.
+
 ## Test Scenarios
 
 ### 1. Edit Bug
